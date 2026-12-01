@@ -1,0 +1,68 @@
+.esa-topology {
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  padding: clamp(12px, 2.1vw, 24px);
+  border: 1px solid #638474;
+  border-radius: 12px;
+  background: #1a3a2e;
+}
+.esa-topology figcaption { color: #e4f3e7; font-size: 14px; font-weight: 700; }
+.esa-topology p { margin-top: 13px; color: #bed4c3; font-size: 12.5px; line-height: 1.65; }
+.esa-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15px, .35fr) minmax(0, 1.1fr) minmax(15px, .35fr) minmax(0, 1.1fr);
+  align-items: center;
+  margin-top: 15px;
+}
+.esa-edges { display: grid; gap: 6px; }
+.esa-route :where(.esa-edges span, .esa-cache, .esa-origin) {
+  padding: 7px 2px;
+  border: 1px solid #83a590;
+  border-radius: 5px;
+  color: #eef6ec;
+  font-size: clamp(10px, 1vw, 13px);
+  text-align: center;
+  white-space: nowrap;
+}
+.esa-route .esa-cache { border-color: var(--mint); color: var(--forest); background: var(--mint); font-weight: 700; }
+.esa-route .esa-origin { border-style: dashed; }
+.esa-route-link { position: relative; display: block; margin-inline: 2px; border-block-start: 1px solid #a5cbb5; }
+.esa-route-link::after {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid #a5cbb5;
+  border-right: 1px solid #a5cbb5;
+  transform: rotate(45deg);
+  content: "";
+}
+.esa-route-link-shared::before {
+  position: absolute;
+  top: -17px;
+  left: -2px;
+  width: 45%;
+  height: 31px;
+  border: 1px solid #a5cbb5;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  content: "";
+}
+.esa-route-link-origin { border-block-start-style: dashed; }
+
+.esa-origin-flow { display: grid; gap: 9px; margin: 24px 0; }
+.esa-origin-flow > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+}
+.esa-origin-flow span { color: var(--green); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.esa-origin-flow p { margin: 0; font-size: 15px; line-height: 1.65; }
+.post-hero:has(.esa-topology) + .post-reading .prose tbody tr:last-child { background: var(--soft); }

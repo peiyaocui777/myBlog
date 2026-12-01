@@ -6,27 +6,36 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const byYear = new Map();
-for (const p of posts) {
-  const y = p.data.pubDate.getFullYear();
-  if (!byYear.has(y)) byYear.set(y, []);
-  byYear.get(y).push(p);
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year).push(post);
 }
-const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
 <BaseLayout title="归档">
-  <section class="archive">
-    <h1>归档</h1>
-    <p class="sub">共 {posts.length} 篇</p>
-    {years.map((y) => (
-      <div>
-        <h2 class="year">{y}</h2>
-        {byYear.get(y).map((p) => (
-          <div class="arc-item">
-            <time>{p.data.pubDate.toISOString().slice(0, 10)}</time>
-            <a href={`/posts/${p.id.replace(/\.md$/, '')}/`}>{p.data.title}</a>
-          </div>
-        ))}
-      </div>
+  <section class="archive-page">
+    <header class="page-heading">
+      <h1>文章归档</h1>
+      <p>{posts.length} 篇文章，按发布时间排列。</p>
+    </header>
+    {[...byYear].map(([year, entries]) => (
+      <section class="archive-group" aria-label={`${year} 年的文章`}>
+        <h2>{year}</h2>
+        <ul>
+          {entries.map((post) => {
+            const date = post.data.pubDate.toISOString().slice(0, 10);
+            return (
+              <li>
+                <a href={`/posts/${post.id.replace(/\.md$/, '')}/`}>
+                  <time datetime={date}>{date.slice(5)}</time>
+                  <span>{post.data.title}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     ))}
     {posts.length === 0 && <p class="empty-note">还没有文章。</p>}
   </section>

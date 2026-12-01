@@ -3,36 +3,68 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog', ({ data }) => !data.draft));
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map((entry) => ({
     params: { id: entry.id.replace(/\.md$/, '') },
     props: { entry },
   }));
 }
+
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const id = entry.id.replace(/\.md$/, '');
+const date = entry.data.pubDate.toISOString().slice(0, 10);
 const readMin = Math.max(1, Math.round((entry.body?.length || 0) / 450));
+const sections = headings.filter(({ depth }) => depth === 2);
+const showTopology = id === 'esa-origin-timeout';
 ---
 <BaseLayout title={entry.data.title} description={entry.data.description}>
-  <article>
-    <div class="post-head">
-      <p class="post-meta">
-        <time datetime={entry.data.pubDate.toISOString().slice(0, 10)}>
-          {entry.data.pubDate.toISOString().slice(0, 10)}
-        </time>
-        <span class="sep">|</span>
-        <span>约 {readMin} 分钟</span>
-        {entry.data.tags && entry.data.tags.length > 0 && (
-          <span class="sep">|</span>
-        )}
-        {entry.data.tags && entry.data.tags.join(' / ')}
-      </p>
-      <h1>{entry.data.title}</h1>
-      <p class="post-desc">{entry.data.description}</p>
-    </div>
-    <div class="prose">
-      <Content />
+  <Fragment slot="head">
+    {showTopology && <link rel="stylesheet" href="/esa-origin-timeout.css" />}
+  </Fragment>
+  <article class="post-page">
+    <a class="post-back" href="/archive/">← 文章归档</a>
+    <header class="post-hero">
+      <div class="post-title-block">
+        <div class="post-meta">
+          <time datetime={date}>{date}</time>
+          <span>约 {readMin} 分钟</span>
+          {entry.data.tags?.length && <span class="post-topics">{entry.data.tags.join(' / ')}</span>}
+        </div>
+        <h1>{entry.data.title}</h1>
+        <p>{entry.data.description}</p>
+      </div>
+      {showTopology && (
+        <figure class="esa-topology">
+          <figcaption>静态资源的回源路径</figcaption>
+          <div class="esa-route">
+            <div class="esa-edges">
+              <span>边缘 A</span>
+              <span>边缘 B</span>
+            </div>
+            <span class="esa-route-link esa-route-link-shared" aria-hidden="true"></span>
+            <span class="esa-cache">上层缓存</span>
+            <span class="esa-route-link esa-route-link-origin" aria-hidden="true"></span>
+            <span class="esa-origin">美国源站</span>
+          </div>
+          <p>边缘未命中时先查上层缓存，两层都未命中才会回源。</p>
+        </figure>
+      )}
+    </header>
+    <div class:list={['post-reading', sections.length === 0 && 'post-reading--single']}>
+      {sections.length > 0 && (
+        <aside class="post-outline">
+          <details class="post-outline-panel" open>
+            <summary>文章目录</summary>
+            <nav aria-label="文章目录">
+              <ul>
+                {sections.map(({ slug, text }) => <li><a href={'#' + slug}>{text}</a></li>)}
+              </ul>
+            </nav>
+          </details>
+        </aside>
+      )}
+      <div class="prose"><Content /></div>
     </div>
   </article>
-  <a class="back" href="/">← 返回列表</a>
 </BaseLayout>
